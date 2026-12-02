@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f4ef">
+  <title>Branchwise | Binary Search Tree Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f2f4ef;
+      --surface: #fbfcf9;
+      --ink: #19241f;
+      --muted: #68746d;
+      --line: #dce2da;
+      --green: #176b4a;
+      --green-dark: #10563b;
+      --green-soft: #e4f1e9;
+      --coral: #c9543d;
+      --coral-soft: #fae9e4;
+      --gold: #c78d27;
+      --gold-soft: #f8f0db;
+      --shadow: 0 10px 28px rgba(27, 44, 34, .055);
+      --display: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --body: "Segoe UI", "Trebuchet MS", sans-serif;
+      font-family: var(--body);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--paper); color: var(--ink); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid rgba(23, 107, 74, .3); outline-offset: 2px; }
+    .topbar { height: 66px; padding: 0 5.2%; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(251, 252, 249, .82); }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
+    .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--green); color: white; font-family: var(--display); font-size: 19px; }
+    .brand-name { font-family: var(--display); font-size: 20px; letter-spacing: 0; }
+    .top-note { color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+    main { max-width: 1440px; margin: 0 auto; padding: 32px 5.2% 48px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+    .eyebrow { margin: 0 0 7px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: var(--display); font-weight: 500; font-size: clamp(29px, 3.2vw, 42px); line-height: 1.05; letter-spacing: 0; }
+    .intro-copy { max-width: 430px; margin: 0 0 2px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 17px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
+    .value-field { display: flex; align-items: center; gap: 9px; min-width: 205px; flex: 1 1 205px; }
+    .value-field label { color: var(--muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .value-field input { width: 100%; min-width: 88px; height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 5px; background: white; color: var(--ink); }
+    .button { min-height: 38px; padding: 0 13px; border: 1px solid var(--line); border-radius: 5px; background: white; cursor: pointer; font-size: 12px; font-weight: 700; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
+    .button:hover:not(:disabled) { transform: translateY(-1px); border-color: #aab9ae; background: #f7faf6; }
+    .button:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
+    .button.primary { border-color: var(--green); background: var(--green); color: white; }
+    .button.primary:hover:not(:disabled) { border-color: var(--green-dark); background: var(--green-dark); }
+    .button.danger { color: var(--coral); }
+    .toolbar-divider { width: 1px; height: 25px; margin: 0 2px; background: var(--line); }
+    .text-button { padding: 8px 7px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; }
+    .text-button:hover:not(:disabled) { color: var(--green); }
+    .quick-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 17px; color: var(--muted); font-size: 11px; }
+    .quick-row strong { margin-right: 2px; color: var(--ink); font-size: 11px; }
+    .quick-chip { padding: 5px 9px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: #536158; cursor: pointer; font-size: 11px; }
+    .quick-chip:hover { border-color: #a9b9ad; background: var(--surface); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 315px; align-items: start; gap: 16px; }
+    .board, .side-panel { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
+    .board { min-width: 0; overflow: hidden; }
+    .board-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-bottom: 1px solid var(--line); }
+    .board-title { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 750; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+    .tree-stats { display: flex; gap: 15px; color: var(--muted); font-size: 11px; }
+    .tree-stats b { color: var(--ink); font-weight: 750; }
+    .canvas-wrap { position: relative; min-height: 355px; max-height: 68vh; overflow: auto; background-color: #fbfcf9; background-image: radial-gradient(#dce4dc 0.75px, transparent .75px); background-size: 18px 18px; }
+    #treeSvg { display: block; width: 100%; min-width: 690px; }
+    .empty-state { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; padding: 24px; text-align: center; pointer-events: none; }
+    .empty-glyph { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 14px; border: 1px solid #d5e0d7; border-radius: 50%; color: var(--green); background: rgba(228, 241, 233, .75); font-family: var(--display); font-size: 25px; }
+    .empty-state h2 { margin: 0 0 5px; font-family: var(--display); font-size: 20px; font-weight: 500; }
+    .empty-state p { max-width: 270px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; padding: 11px 17px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border: 1px solid #aeb9af; border-radius: 50%; background: white; }
+    .legend-dot.current { border-color: var(--gold); background: var(--gold-soft); }
+    .legend-dot.found { border-color: var(--green); background: var(--green); }
+    .side-panel { overflow: hidden; }
+    .panel-section { padding: 16px; }
+    .panel-section + .panel-section { border-top: 1px solid var(--line); }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 11px; font-size: 12px; font-weight: 800; }
+    .operation-label { color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .trace-status { min-height: 48px; margin: 0; color: #4c5a51; font-size: 12px; line-height: 1.55; }
+    .trace-list { display: grid; gap: 7px; max-height: 176px; margin: 12px 0 0; padding: 0; overflow: auto; list-style: none; counter-reset: trace; }
+    .trace-list li { position: relative; padding: 7px 8px 7px 27px; border-radius: 4px; background: #f2f5f0; color: #566259; font-size: 11px; line-height: 1.4; counter-increment: trace; }
+    .trace-list li::before { position: absolute; left: 8px; color: #8a968e; content: counter(trace, decimal-leading-zero); font-size: 9px; font-weight: 750; }
+    .trace-list:empty { display: none; }
+    .traversal-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 10px; }
+    .tab-button { min-width: 0; padding: 7px 3px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-size: 10px; font-weight: 700; }
+    .tab-button[aria-pressed="true"] { border-color: #c9ddcf; background: var(--green-soft); color: var(--green-dark); }
+    .traversal-note { min-height: 32px; margin: 0 0 10px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .traversal-output { min-height: 36px; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 7px; border: 1px solid var(--line); border-radius: 5px; background: #f7f9f6; }
+    .traversal-output:empty::after { color: #8a968e; content: "Result appears here"; font-size: 10px; }
+    .result-value { padding: 3px 6px; border-radius: 3px; background: white; color: #49564d; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .result-value.active { background: var(--gold-soft); color: #75530f; box-shadow: inset 0 0 0 1px #e6cf96; }
+    .speed-row { display: flex; align-items: center; gap: 8px; margin-top: 11px; color: var(--muted); font-size: 10px; }
+    .speed-row input { width: 100%; accent-color: var(--green); }
+    .speed-value { min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+    .code-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .code-title h2 { margin: 0; font-size: 12px; }
+    .code-title span { color: var(--muted); font-size: 10px; }
+    pre { min-height: 112px; max-height: 190px; margin: 0; padding: 11px; overflow: auto; border-radius: 5px; background: #202b25; color: #dce9df; font: 10px/1.7 Consolas, "Courier New", monospace; white-space: pre-wrap; }
+    .code-keyword { color: #a4d5b2; }
+    .footer-note { margin: 15px 2px 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .edge { stroke: #b7c5ba; stroke-width: 2; transition: stroke .2s ease; }
+    .tree-node { cursor: pointer; outline: none; }
+    .node-circle { fill: #fff; stroke: #9eafa2; stroke-width: 2; transition: fill .2s ease, stroke .2s ease, r .2s ease; }
+    .tree-node:hover .node-circle { stroke: var(--green); stroke-width: 3; }
+    .tree-node:focus-visible .node-circle { stroke: var(--coral); stroke-width: 4; }
+    .tree-node.visited .node-circle { fill: var(--gold-soft); stroke: var(--gold); }
+    .tree-node.found .node-circle { fill: var(--green); stroke: var(--green-dark); }
+    .node-label { fill: var(--ink); font: 700 13px var(--body); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    .tree-node.found .node-label { fill: white; }
+    .tree-node.visited .node-label { fill: #63480f; }
+    .tree-node .node-hint { fill: var(--muted); font: 9px var(--body); text-anchor: middle; }
+    .edge, .tree-node { animation: appear .24s ease both; }
+    @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+    @media (max-width: 980px) {
+      main { padding-right: 3%; padding-left: 3%; }
+      .topbar { padding-right: 3%; padding-left: 3%; }
+      .workspace { grid-template-columns: minmax(0, 1fr) 285px; gap: 11px; }
+      .tree-stats { gap: 9px; }
+    }
+    @media (max-width: 760px) {
+      main { padding-top: 25px; }
+      .intro { display: block; }
+      .intro-copy { margin-top: 11px; }
+      .workspace { grid-template-columns: 1fr; }
+      .side-panel { display: grid; grid-template-columns: 1fr 1fr; }
+      .panel-section + .panel-section { border-top: 0; }
+      .panel-section:nth-child(2n) { border-left: 1px solid var(--line); }
+      .panel-section:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .canvas-wrap { max-height: 55vh; }
+    }
+    @media (max-width: 520px) {
+      .topbar { height: 56px; }
+      .top-note { font-size: 10px; }
+      main { padding: 22px 4% 32px; }
+      .toolbar { gap: 7px; padding: 9px; }
+      .value-field { flex-basis: 100%; }
+      .toolbar-divider { display: none; }
+      .button { flex: 1; padding: 0 9px; }
+      .board-head { align-items: flex-start; flex-direction: column; }
+      .tree-stats { width: 100%; justify-content: space-between; }
+      .side-panel { grid-template-columns: 1fr; }
+      .panel-section:nth-child(2n) { border-left: 0; }
+      .panel-section + .panel-section { border-top: 1px solid var(--line); }
+      .canvas-wrap { min-height: 310px; }
+      #treeSvg { min-width: 610px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Branchwise home">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span class="brand-name">Branchwise</span>
+    </a>
+    <span class="top-note">DATA STRUCTURES LAB&nbsp; / &nbsp;01</span>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Interactive algorithm explorer</p>
+        <h1 id="page-title">Binary Search Tree</h1>
+      </div>
+      <p class="intro-copy">Build a tree, follow each comparison, and see how ordering shapes the structure. Every node keeps smaller values to its left and larger values to its right.</p>
+    </section>
+
+    <section class="toolbar" id="controls" aria-label="Tree operations">
+      <div class="value-field">
+        <label for="valueInput">Value <span aria-hidden="true">(−999 to 9999)</span></label>
+        <input id="valueInput" type="number" min="-999" max="9999" step="1" placeholder="e.g. 42" inputmode="numeric" aria-label="Integer value from minus 999 to 9999">
+      </div>
+      <button class="button primary operation-control" id="insertButton" type="button">＋ Insert</button>
+      <button class="button operation-control" id="searchButton" type="button">⌕ Find</button>
+      <button class="button danger operation-control" id="deleteButton" type="button">− Remove</button>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <button class="text-button operation-control" id="randomButton" type="button">Random tree</button>
+      <button class="text-button operation-control" id="clearButton" type="button">Clear</button>
+    </section>
+
+    <div class="quick-row" aria-label="Example trees">
+      <strong>Try a set</strong>
+      <button class="quick-chip operation-control" data-values="50,30,70,20,40,60,80" type="button">Balanced · 7 nodes</button>
+      <button class="quick-chip operation-control" data-values="8,4,12,2,6,10,14,1,3" type="button">Two levels</button>
+      <button class="quick-chip operation-control" data-values="10,20,30,40,50,60" type="button">Degenerate case</button>
+    </div>
+
+    <div class="workspace">
+      <section class="board" aria-label="Binary search tree visualization">
+        <div class="board-head">
+          <div class="board-title"><span class="live-dot" aria-hidden="true"></span> Tree canvas</div>
+          <div class="tree-stats" aria-live="polite">
+            <span>Nodes <b id="nodeCount">0</b></span>
+            <span>Height <b id="treeHeight">0</b></span>
+            <span>Root <b id="rootValue">—</b></span>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <svg id="treeSvg" viewBox="0 0 1000 340" role="img" aria-label="Empty binary search tree"></svg>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-glyph" aria-hidden="true">∅</div>
+            <h2>Your tree starts here</h2>
+            <p>Insert a value or load an example set to watch the branches take shape.</p>
+          </div>
+        </div>
+        <div class="legend" aria-label="Visualization legend">
+          <span class="legend-item"><span class="legend-dot"></span> Node</span>
+          <span class="legend-item"><span class="legend-dot current"></span> Visited</span>
+          <span class="legend-item"><span class="legend-dot found"></span> Match</span>
+          <span>Click a node to find it</span>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Algorithm learning tools">
+        <section class="panel-section" aria-labelledby="traceTitle">
+          <h2 class="panel-heading" id="traceTitle"><span>Operation trace</span><span class="operation-label" id="operationLabel">Ready</span></h2>
+          <p class="trace-status" id="traceStatus" aria-live="polite">Choose an operation to see each comparison in the tree.</p>
+          <ol class="trace-list" id="traceList" aria-label="Operation steps"></ol>
+        </section>
+
+        <section class="panel-section" aria-labelledby="traversalTitle">
+          <h2 class="panel-heading" id="traversalTitle">Traversal</h2>
+          <div class="traversal-tabs" role="group" aria-label="Traversal order">
+            <button class="tab-button" type="button" data-traversal="inorder" aria-pressed="true">In-order</button>
+            <button class="tab-button" type="button" data-traversal="preorder" aria-pressed="false">Pre-order</button>
+            <button class="tab-button" type="button" data-traversal="postorder" aria-pressed="false">Post-order</button>
+            <button class="tab-button" type="button" data-traversal="levelorder" aria-pressed="false">Level-order</button>
+          </div>
+          <p class="traversal-note" id="traversalNote">Left subtree, node, right subtree. In-order visits values in sorted order.</p>
+          <button class="button operation-control" id="traverseButton" type="button" style="width:100%;margin-bottom:9px">▶ Run traversal</button>
+          <div class="traversal-output" id="traversalOutput" aria-label="Traversal result" aria-live="polite"></div>
+          <label class="speed-row" for="speedInput"><span>Step speed</span><input id="speedInput" type="range" min="1" max="5" value="3"><span class="speed-value" id="speedValue">Normal</span></label>
+        </section>
+
+        <section class="panel-section" aria-labelledby="pseudocodeTitle">
+          <div class="code-title"><h2 id="pseudocodeTitle">How it works</h2><span id="complexityLabel">Search · O(h)</span></div>
+          <pre id="pseudocode" aria-label="Algorithm pseudocode"></pre>
+        </section>
+      </aside>
+    </div>
+    <p class="footer-note">A BST's height determines operation cost: balanced trees are typically O(log n), while a tree that leans into a chain can reach O(n).</p>
+  </main>
+
+  <script>
+    (() => {
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const treeSvg = document.querySelector("#treeSvg");
+      const valueInput = document.querySelector("#valueInput");
+      const traceStatus = document.querySelector("#traceStatus");
+      const traceList = document.querySelector("#traceList");
+      const operationLabel = document.querySelector("#operationLabel");
+      const traversalOutput = document.querySelector("#traversalOutput");
+      const pseudocode = document.querySelector("#pseudocode");
+      const emptyState = document.querySelector("#emptyState");
+      let root = null;
+      let busy = false;
+      let selectedTraversal = "inorder";
+      let visitedValues = new Set();
+      let foundValue = null;
+      let traversalValues = [];
+
+      const traversalInfo = {
+        inorder: {
+          note: "Left subtree, node, right subtree. In-order visits values in sorted order.",
+          complexity: "Traversal · O(n)",
+          code: "function inorder(node):\n  if node is null: return\n  inorder(node.left)\n  visit(node)\n  inorder(node.right)"
+        },
+        preorder: {
+          note: "Node, left subtree, right subtree. Useful for copying or serializing a tree.",
+          complexity: "Traversal · O(n)",
+          code: "function preorder(node):\n  if node is null: return\n  visit(node)\n  preorder(node.left)\n  preorder(node.right)"
+        },
+        postorder: {
+          note: "Left subtree, right subtree, node. Children are handled before their parent.",
+          complexity: "Traversal · O(n)",
+          code: "function postorder(node):\n  if node is null: return\n  postorder(node.left)\n  postorder(node.right)\n  visit(node)"
+        },
+        levelorder: {
+          note: "Visit level by level from the root, using a queue to track the frontier.",
+          complexity: "Traversal · O(n)",
+          code: "function levelorder(root):\n  queue ← [root]\n  while queue is not empty:\n    node ← dequeue(queue)\n    visit(node)\n    enqueue existing children"
+        }
+      };
+
+      function makeNode(value) { return { value, left: null, right: null }; }
+
+      function sleep() {
+        const delay = [850, 620, 420, 260, 120][Number(document.querySelector("#speedInput").value) - 1];
+        return new Promise(resolve => window.setTimeout(resolve, delay));
+      }
+
+      function setBusy(value) {
+        busy = value;
+        document.querySelectorAll(".operation-control").forEach(button => { button.disabled = value; });
+        valueInput.disabled = value;
+        document.querySelectorAll("[data-traversal]").forEach(button => { button.disabled = value; });
+      }
+
+      function clearTrace(label, message) {
+        operationLabel.textContent = label;
+        traceStatus.textContent = message;
+        traceList.replaceChildren();
+      }
+
+      function addTrace(message) {
+        const item = document.createElement("li");
+        item.textContent = message;
+        traceList.append(item);
+        traceList.scrollTop = traceList.scrollHeight;
+      }
+
+      function svgElement(tag, attributes = {}) {
+        const element = document.createElementNS(svgNamespace, tag);
+        Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, String(value)));
+        return element;
+      }
+
+      function collectLayout(node, depth, nodes) {
+        if (!node) return;
+        collectLayout(node.left, depth + 1, nodes);
+        nodes.push({ node, depth });
+        collectLayout(node.right, depth + 1, nodes);
+      }
+
+      function treeMetrics(node) {
+        if (!node) return { count: 0, height: 0 };
+        const left = treeMetrics(node.left);
+        const right = treeMetrics(node.right);
+        return { count: left.count + right.count + 1, height: Math.max(left.height, right.height) + 1 };
+      }
+
+      function render() {
+        const layout = [];
+        collectLayout(root, 0, layout);
+        const metrics = treeMetrics(root);
+        const height = Math.max(340, (metrics.height + 1) * 104 + 24);
+        treeSvg.setAttribute("viewBox", `0 0 1000 ${height}`);
+        treeSvg.setAttribute("height", String(height));
+        treeSvg.setAttribute("aria-label", root ? `Binary search tree with ${metrics.count} nodes and height ${metrics.height}` : "Empty binary search tree");
+        treeSvg.replaceChildren();
+        emptyState.hidden = Boolean(root);
+        document.querySelector("#nodeCount").textContent = String(metrics.count);
+        document.querySelector("#treeHeight").textContent = String(metrics.height);
+        document.querySelector("#rootValue").textContent = root ? String(root.value) : "—";
+        if (!root) return;
+
+        const positions = new Map();
+        layout.forEach(({ node, depth }, index) => {
+          positions.set(node, { x: ((index + 1) * 1000) / (layout.length + 1), y: 58 + depth * 104 });
+        });
+        const edgeGroup = svgElement("g", { "aria-hidden": "true" });
+        layout.forEach(({ node }) => {
+          const parent = positions.get(node);
+          [node.left, node.right].filter(Boolean).forEach(child => {
+            const childPosition = positions.get(child);
+            edgeGroup.append(svgElement("line", { x1: parent.x, y1: parent.y + 23, x2: childPosition.x, y2: childPosition.y - 23, class: "edge" }));
+          });
+        });
+        treeSvg.append(edgeGroup);
+
+        layout.forEach(({ node }) => {
+          const position = positions.get(node);
+          const group = svgElement("g", {
+            class: `tree-node${visitedValues.has(node.value) ? " visited" : ""}${foundValue === node.value ? " found" : ""}`,
+            transform: `translate(${position.x} ${position.y})`,
+            role: "button",
+            tabindex: "0",
+            "aria-label": `Find value ${node.value}`,
+            "data-value": node.value
+          });
+          group.append(svgElement("circle", { class: "node-circle", r: 22 }));
+          const label = svgElement("text", { class: "node-label", y: 1 });
+          label.textContent = String(node.value);
+          group.append(label);
+          if (node === root) {
+            const hint = svgElement("text", { class: "node-hint", y: -31 });
+            hint.textContent = "ROOT";
+            group.append(hint);
+          }
+          group.addEventListener("click", () => runSearch(node.value));
+          group.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              runSearch(node.value);
+            }
+          });
+          treeSvg.append(group);
+        });
+      }
+
+      function parseInput() {
+        const rawValue = valueInput.value.trim();
+        const value = Number(rawValue);
+        if (rawValue === "" || !Number.isInteger(value) || value < -999 || value > 9999) {
+          valueInput.setAttribute("aria-invalid", "true");
+          valueInput.focus();
+          clearTrace("Invalid value", "Enter a whole number from −999 to 9999.");
+          return null;
+        }
+        valueInput.removeAttribute("aria-invalid");
+        return value;
+      }
+
+      async function runInsert(value) {
+        if (busy) return;
+        setBusy(true);
+        visitedValues = new Set();
+        foundValue = null;
+        traversalValues = [];
+        traversalOutput.replaceChildren();
+        clearTrace("Insert", `Insert ${value}: compare it at each node, then add it at the first open spot.`);
+        try {
+          if (!root) {
+            root = makeNode(value);
+            addTrace(`${value} becomes the root.`);
+            foundValue = value;
+            render();
+            return;
+          }
+          let current = root;
+          while (true) {
+            visitedValues.add(current.value);
+            render();
+            await sleep();
+            if (value === current.value) {
+              foundValue = value;
+              traceStatus.textContent = `${value} is already in the tree. Duplicate values are not inserted.`;
+              addTrace(`Match at ${current.value}; the tree is unchanged.`);
+              render();
+              return;
+            }
+            const side = value < current.value ? "left" : "right";
+            addTrace(`${value} ${value < current.value ? "<" : ">"} ${current.value}, go ${side}.`);
+            if (!current[side]) {
+              current[side] = makeNode(value);
+              foundValue = value;
+              addTrace(`Open ${side} child found; insert ${value}.`);
+              render();
+              return;
+            }
+            current = current[side];
+          }
+        } finally { setBusy(false); }
+      }
+
+      async function runSearch(value) {
+        if (busy) return;
+        setBusy(true);
+        visitedValues = new Set();
+        foundValue = null;
+        clearTrace("Search", `Search for ${value}, discarding half of the remaining choices at each comparison.`);
+        try {
+          let current = root;
+          while (current) {
+            visitedValues.add(current.value);
+            render();
+            await sleep();
+            if (value === current.value) {
+              foundValue = value;
+              traceStatus.textContent = `Found ${value}. The highlighted path took ${visitedValues.size} comparison${visitedValues.size === 1 ? "" : "s"}.`;
+              addTrace(`Match: ${current.value} = ${value}.`);
+              render();
+              return;
+            }
+            const side = value < current.value ? "left" : "right";
+            addTrace(`${value} ${value < current.value ? "<" : ">"} ${current.value}, search ${side}.`);
+            current = current[side];
+          }
+          traceStatus.textContent = `${value} is not in this tree. The search stopped at an empty branch.`;
+          addTrace(`No node to visit; ${value} is absent.`);
+        } finally { setBusy(false); }
+      }
+
+      async function runDelete(value) {
+        if (busy) return;
+        setBusy(true);
+        visitedValues = new Set();
+        foundValue = null;
+        clearTrace("Remove", `Find ${value} first, then reconnect its child nodes while preserving BST order.`);
+        try {
+          let parent = null;
+          let current = root;
+          while (current && current.value !== value) {
+            visitedValues.add(current.value);
+            render();
+            await sleep();
+            const side = value < current.value ? "left" : "right";
+            addTrace(`${value} ${value < current.value ? "<" : ">"} ${current.value}, go ${side}.`);
+            parent = current;
+            current = current[side];
+          }
+          if (!current) {
+            traceStatus.textContent = `${value} is not in this tree, so nothing was removed.`;
+            addTrace("Search reached an empty branch; tree unchanged.");
+            return;
+          }
+          visitedValues.add(current.value);
+          foundValue = current.value;
+          render();
+          await sleep();
+          addTrace(`Found ${value}. Check how many children it has.`);
+          if (current.left && current.right) {
+            addTrace("Two children: find the smallest value in the right subtree.");
+            let successorParent = current;
+            let successor = current.right;
+            while (successor.left) {
+              visitedValues.add(successor.value);
+              render();
+              await sleep();
+              addTrace(`${successor.value} has a left child; continue to the left.`);
+              successorParent = successor;
+              successor = successor.left;
+            }
+            visitedValues.add(successor.value);
+            render();
+            await sleep();
+            addTrace(`${successor.value} is the in-order successor; copy it into ${value}.`);
+            current.value = successor.value;
+            const replacement = successor.right;
+            if (successorParent === current) successorParent.right = replacement;
+            else successorParent.left = replacement;
+          } else {
+            const replacement = current.left || current.right;
+            if (!parent) root = replacement;
+            else if (parent.left === current) parent.left = replacement;
+            else parent.right = replacement;
+            addTrace(current.left || current.right ? "One child: link the parent directly to that child." : "Leaf node: remove it and leave an empty child link.");
+          }
+          traceStatus.textContent = `Removed ${value}. The remaining nodes still satisfy the BST ordering rule.`;
+          render();
+        } finally { setBusy(false); }
+      }
+
+      function getTraversalValues(order) {
+        const values = [];
+        if (order === "levelorder") {
+          if (!root) return values;
+          const queue = [root];
+          while (queue.length) {
+            const node = queue.shift();
+            values.push(node);
+            if (node.left) queue.push(node.left);
+            if (node.right) queue.push(node.right);
+          }
+          return values;
+        }
+        function visit(node) {
+          if (!node) return;
+          if (order === "preorder") values.push(node);
+          visit(node.left);
+          if (order === "inorder") values.push(node);
+          visit(node.right);
+          if (order === "postorder") values.push(node);
+        }
+        visit(root);
+        return values;
+      }
+
+      async function runTraversal() {
+        if (busy) return;
+        setBusy(true);
+        visitedValues = new Set();
+        foundValue = null;
+        traversalValues = [];
+        traversalOutput.replaceChildren();
+        const orderLabel = selectedTraversal[0].toUpperCase() + selectedTraversal.slice(1);
+        clearTrace(orderLabel, root ? `${orderLabel} visits every node once. Follow the highlighted order.` : "The tree is empty. Insert values before traversing.");
+        try {
+          const nodes = getTraversalValues(selectedTraversal);
+          for (const [index, node] of nodes.entries()) {
+            visitedValues.add(node.value);
+            traversalValues.push(node.value);
+            const chip = document.createElement("span");
+            chip.className = "result-value active";
+            chip.textContent = String(node.value);
+            traversalOutput.append(chip);
+            render();
+            addTrace(`Visit ${node.value}${selectedTraversal === "levelorder" ? ` at level ${getNodeDepth(node) + 1}` : ` (${index + 1} of ${nodes.length})`}.`);
+            await sleep();
+            chip.classList.remove("active");
+          }
+          traceStatus.textContent = nodes.length ? `${orderLabel} complete: ${nodes.length} nodes visited.` : "No nodes to visit.";
+        } finally { setBusy(false); }
+      }
+
+      function getNodeDepth(target) {
+        function find(node, depth) {
+          if (!node) return 0;
+          if (node === target) return depth;
+          return find(node.left, depth + 1) || find(node.right, depth + 1);
+        }
+        return find(root, 0);
+      }
+
+      function resetTree(values, label, message) {
+        root = null;
+        visitedValues = new Set();
+        foundValue = null;
+        traversalValues = [];
+        traversalOutput.replaceChildren();
+        for (const value of values) {
+          if (!root) { root = makeNode(value); continue; }
+          let current = root;
+          while (true) {
+            const side = value < current.value ? "left" : "right";
+            if (value === current.value) break;
+            if (!current[side]) { current[side] = makeNode(value); break; }
+            current = current[side];
+          }
+        }
+        clearTrace(label, message);
+        render();
+      }
+
+      function updatePseudocode() {
+        const info = traversalInfo[selectedTraversal];
+        document.querySelector("#traversalNote").textContent = info.note;
+        document.querySelector("#complexityLabel").textContent = info.complexity;
+        pseudocode.textContent = info.code;
+      }
+
+      document.querySelector("#insertButton").addEventListener("click", () => {
+        const value = parseInput();
+        if (value !== null) runInsert(value);
+      });
+      document.querySelector("#searchButton").addEventListener("click", () => {
+        const value = parseInput();
+        if (value !== null) runSearch(value);
+      });
+      document.querySelector("#deleteButton").addEventListener("click", () => {
+        const value = parseInput();
+        if (value !== null) runDelete(value);
+      });
+      valueInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          const value = parseInput();
+          if (value !== null) runInsert(value);
+        }
+      });
+      document.querySelector("#clearButton").addEventListener("click", () => resetTree([], "Ready", "Tree cleared. Add a value to begin again."));
+      document.querySelector("#randomButton").addEventListener("click", () => {
+        const values = [];
+        while (values.length < 7) {
+          const value = Math.floor(Math.random() * 81) + 10;
+          if (!values.includes(value)) values.push(value);
+        }
+        resetTree(values, "Random tree", `Loaded ${values.length} unique values: ${values.join(", ")}.`);
+      });
+      document.querySelectorAll(".quick-chip").forEach(button => button.addEventListener("click", () => {
+        const values = button.dataset.values.split(",").map(Number);
+        resetTree(values, "Example loaded", `Inserted in order: ${values.join(", ")}. Try searching or removing a value.`);
+      }));
+      document.querySelectorAll("[data-traversal]").forEach(button => button.addEventListener("click", () => {
+        selectedTraversal = button.dataset.traversal;
+        document.querySelectorAll("[data-traversal]").forEach(tab => tab.setAttribute("aria-pressed", String(tab === button)));
+        updatePseudocode();
+      }));
+      document.querySelector("#traverseButton").addEventListener("click", runTraversal);
+      document.querySelector("#speedInput").addEventListener("input", event => {
+        document.querySelector("#speedValue").textContent = ["Slow", "", "Normal", "", "Fast"][Number(event.target.value) - 1];
+      });
+
+      updatePseudocode();
+      render();
+    })();
+  </script>
+</body>
+</html>
